@@ -1,0 +1,162 @@
+<HTML>
+<HEAD>
+<meta charset="us-ascii">
+<TITLE>
+    CWG Issue 3246</TITLE>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<STYLE TYPE="text/css">
+  INS { text-decoration:none; font-weight:bold; background-color:#A0FFA0 }
+  .INS { text-decoration:none; background-color:#D0FFD0 }
+  DEL { text-decoration:line-through; background-color:#FFA0A0 }
+  .DEL { text-decoration:line-through; background-color: #FFD0D0 }
+  @media (prefers-color-scheme: dark) {
+    HTML { background-color:#202020; color:#f0f0f0; }
+    A { color:#5bc0ff; }
+    A:visited { color:#c6a8ff; }
+    A:hover, a:focus { color:#afd7ff; }
+    INS { background-color:#033a16; color:#aff5b4; }
+    .INS { background-color: #033a16; }
+    DEL { background-color:#67060c; color:#ffdcd7; }
+    .DEL { background-color:#67060c; }
+  }
+  SPAN.cmnt { font-family:Times; font-style:italic }
+</STYLE>
+</HEAD>
+<BODY>
+<P><EM>This is an unofficial snapshot of the ISO/IEC JTC1 SC22 WG21
+  Core Issues List revision 121c.
+  See http://www.open-std.org/jtc1/sc22/wg21/ for the official
+  list.</EM></P>
+<P>2026-12-11</P>
+<HR>
+<A NAME="3246"></A><H4>3246.
+  
+Derived-to-base conversion on past-the-end pointer
+</H4>
+<B>Section: </B>7.3.12&#160; [<A href="
+   https://wg21.link/conv.ptr">conv.ptr</A>]
+ &#160;&#160;&#160;
+
+ <B>Status: </B>open
+ &#160;&#160;&#160;
+
+ <B>Submitter: </B>Brian Bi
+ &#160;&#160;&#160;
+
+ <B>Date: </B>2026-11-21<BR>
+
+
+<P>(From submission
+<A HREF="https://github.com/cplusplus/CWG/issues/1037">#1037</A>.)</P>
+
+<P>Is a derived-to-base conversion valid on a past-the-end pointer,
+if the base class is not transitively virtual?</P>
+
+<P><U>Suggested resolution (option 1)</U></P>
+
+<OL>
+<LI>
+<P>Change in 7.3.12 [<A href="
+   https://wg21.link/conv.ptr#3">conv.ptr</A>] paragraph 3 as follows:</P>
+
+<BLOCKQUOTE>
+
+A prvalue v of type &#8220;pointer to cv D&#8221;, where D is a
+complete class type, can be converted to a prvalue of type
+&#8220;pointer to cv B&#8221;, where B is a base class
+(11.7 [<A href="
+   https://wg21.link/class.derived">class.derived</A>]) of D. If B is an inaccessible
+(11.8 [<A href="
+   https://wg21.link/class.access">class.access</A>]) or ambiguous (6.5.2 [<A href="
+   https://wg21.link/class.member.lookup">class.member.lookup</A>])
+base class of D, a program that necessitates this conversion is
+ill-formed. If v is a null pointer value, the result is a null pointer
+value. Otherwise, if <DEL>B is a transitively virtual base class of D
+(11.7.2 [<A href="
+   https://wg21.link/class.mi">class.mi</A>]) and</DEL> v does not point to an object
+whose type is similar (7.3.6 [<A href="
+   https://wg21.link/conv.qual">conv.qual</A>]) to
+D <DEL>and</DEL> <INS>, the behavior is undefined
+([ub:conv.ptr.no.source.object]).  Otherwise, if <TT>B</TT> is a
+transitively virtual base class of <TT>D</TT> and <TT>v</TT> points
+to an object</INS> that is <INS>neither</INS> within its
+lifetime <DEL>or</DEL> <INS>nor</INS> within its period of
+construction or destruction (11.9.5 [<A href="
+   https://wg21.link/class.cdtor">class.cdtor</A>]), the
+behavior is undefined (<DEL>F.3.9 [<A href="
+   https://wg21.link/ub:conv.ptr.virtual.base">ub:conv.ptr.virtual.base</A>]</DEL>
+<INS>F.2.6 [<A href="
+   https://wg21.link/ub:lifetime.outside.pointer.virtual">ub:lifetime.outside.pointer.virtual</A>]</INS>). Otherwise,
+the result is a pointer to the base class subobject of the derived
+class object.
+
+</BLOCKQUOTE>
+</LI>
+
+<LI>
+<P>Rename F.3.9 [<A href="
+   https://wg21.link/ub:conv.ptr.virtual.base">ub:conv.ptr.virtual.base</A>] to [ub:conv.ptr.no.source.object]
+and edit as follows:</P>
+
+<BLOCKQUOTE>
+
+<P>Converting a pointer to a derived class D to a pointer to
+a <DEL>virtual</DEL> base class B that does not point to a valid
+object <DEL>within its lifetime</DEL> has undefined behavior.</P>
+
+<P>
+[<I>Example 1:</I>
+
+<PRE>
+  struct B {};
+  struct D : <DEL>virtual</DEL> B {};
+  void f() {
+    D ds[1];
+    B* b = &amp;ds[1];    //<SPAN CLASS="cmnt"> undefined behavior</SPAN>
+  }
+</PRE>
+&#8212;<I>end example</I>]
+</P>
+</BLOCKQUOTE>
+
+</LI>
+</OL>
+
+<P><U>Suggested resolution (option 2)</U></P>
+
+<P>Change in 7.3.12 [<A href="
+   https://wg21.link/conv.ptr#3">conv.ptr</A>] paragraph 3 as follows:</P>
+
+
+
+<BLOCKQUOTE>
+
+A prvalue v of type &#8220;pointer to cv D&#8221;, where D is a
+complete class type, can be converted to a prvalue of type
+&#8220;pointer to cv B&#8221;, where B is a base class
+(11.7 [<A href="
+   https://wg21.link/class.derived">class.derived</A>]) of D. If B is an inaccessible
+(11.8 [<A href="
+   https://wg21.link/class.access">class.access</A>]) or ambiguous (6.5.2 [<A href="
+   https://wg21.link/class.member.lookup">class.member.lookup</A>])
+base class of D, a program that necessitates this conversion is
+ill-formed. If v is a null pointer value, the result is a null pointer
+value. Otherwise, if B is a transitively virtual base class of D
+(11.7.2 [<A href="
+   https://wg21.link/class.mi">class.mi</A>]) and v does not point to an object whose
+type is similar (7.3.6 [<A href="
+   https://wg21.link/conv.qual">conv.qual</A>]) to D and that is within
+its lifetime or within its period of construction or destruction
+(11.9.5 [<A href="
+   https://wg21.link/class.cdtor">class.cdtor</A>]), the behavior is undefined
+(F.3.9 [<A href="
+   https://wg21.link/ub:conv.ptr.virtual.base">ub:conv.ptr.virtual.base</A>]). Otherwise, the result is a pointer to
+the base class subobject of the <INS>(possibly hypothetical)
+(6.9.2 [<A href="
+   https://wg21.link/basic.types.trivial">basic.types.trivial</A>])</INS> derived class object.
+
+</BLOCKQUOTE>
+
+<BR><BR>
+</BODY>
+</HTML>

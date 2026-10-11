@@ -1,0 +1,155 @@
+<HTML>
+<HEAD>
+<meta charset="us-ascii">
+<TITLE>
+    CWG Issue 3244</TITLE>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<STYLE TYPE="text/css">
+  INS { text-decoration:none; font-weight:bold; background-color:#A0FFA0 }
+  .INS { text-decoration:none; background-color:#D0FFD0 }
+  DEL { text-decoration:line-through; background-color:#FFA0A0 }
+  .DEL { text-decoration:line-through; background-color: #FFD0D0 }
+  @media (prefers-color-scheme: dark) {
+    HTML { background-color:#202020; color:#f0f0f0; }
+    A { color:#5bc0ff; }
+    A:visited { color:#c6a8ff; }
+    A:hover, a:focus { color:#afd7ff; }
+    INS { background-color:#033a16; color:#aff5b4; }
+    .INS { background-color: #033a16; }
+    DEL { background-color:#67060c; color:#ffdcd7; }
+    .DEL { background-color:#67060c; }
+  }
+  SPAN.cmnt { font-family:Times; font-style:italic }
+</STYLE>
+</HEAD>
+<BODY>
+<P><EM>This is an unofficial snapshot of the ISO/IEC JTC1 SC22 WG21
+  Core Issues List revision 121c.
+  See http://www.open-std.org/jtc1/sc22/wg21/ for the official
+  list.</EM></P>
+<P>2026-12-11</P>
+<HR>
+<A NAME="3244"></A><H4>3244.
+  
+Misplaced example about declarative nested-name-specifiers and containing scopes
+</H4>
+<B>Section: </B>9.3.4.1&#160; [<A href="
+   https://wg21.link/dcl.meaning.general">dcl.meaning.general</A>]
+ &#160;&#160;&#160;
+
+ <B>Status: </B>open
+ &#160;&#160;&#160;
+
+ <B>Submitter: </B>Vlad Serebrennikov
+ &#160;&#160;&#160;
+
+ <B>Date: </B>2026-10-29<BR>
+
+
+<P>(From submission
+<A HREF="https://github.com/cplusplus/CWG/issues/1029">#1029</A>.)</P>
+
+<P>The example attached to 9.3.4.1 [<A href="
+   https://wg21.link/dcl.meaning.general#3.4">dcl.meaning.general</A>] bullet 3.4
+does not illustrate the point being made by the preceding normative
+wording.</P>
+
+<P><U>Suggested resolution:</U></P>
+
+<OL>
+<LI>
+<P>Change in 7.5.5.3 [<A href="
+   https://wg21.link/expr.prim.id.qual#3">expr.prim.id.qual</A>] paragraph 3 as follows:</P>
+
+<BLOCKQUOTE>
+
+... A declaration that uses a declarative <I>nested-name-specifier</I>
+shall be a friend declaration or inhabit a scope that contains the
+entity being redeclared or specialized. <INS>[ Example:</INS>
+<PRE class="ins">
+  namespace N {
+    void f();
+  }
+  namespace M {
+    void N::f() {} //<SPAN CLASS="cmnt"> error: </SPAN>M<SPAN CLASS="cmnt"> does not contain </SPAN>N
+  }
+</PRE>
+<INS>-- end example ]</INS>
+</BLOCKQUOTE>
+
+</LI>
+
+<LI>
+<P>Change in 9.3.4.1 [<A href="
+   https://wg21.link/dcl.meaning.general#3.1">dcl.meaning.general</A>] bullet 3.1 as follows:</P>
+
+<BLOCKQUOTE>
+
+If the <I>id-expression</I> in the <I>declarator-id</I> of the
+declarator is a <I>qualified-id</I> Q, let S be its lookup context
+(6.5.5 [<A href="
+   https://wg21.link/basic.lookup.qual">basic.lookup.qual</A>]); the declaration shall inhabit a
+namespace scope <INS>N</INS>. <INS>[ Note: N necessarily contains the entity
+being redeclared or specialized (7.5.5.3 [<A href="
+   https://wg21.link/expr.prim.id.qual">expr.prim.id.qual</A>]). -- end
+note ]</INS>
+
+</BLOCKQUOTE>
+</LI>
+
+<LI>
+<P>Change the example in 9.3.4.1 [<A href="
+   https://wg21.link/dcl.meaning.general#3.4">dcl.meaning.general</A>] bullet 3.4 as follows:</P>
+
+<PRE class="del">
+  namespace Q {
+  namespace V {
+  void f();
+  }
+  void V::f() { /* ... */ }
+   //<SPAN CLASS="cmnt"> OK</SPAN>
+  void V::g() { /* ... */ }
+   //<SPAN CLASS="cmnt"> error: g() is not yet a member of V</SPAN>
+  namespace V {
+  void g();
+  }
+  }
+  namespace R {
+  void Q::V::g() { /* ... */ }
+   //<SPAN CLASS="cmnt"> error: R doesn't enclose Q</SPAN>
+  }
+</PRE>
+
+<PRE class="ins">
+  namespace V {
+    void f1();
+  }
+  namespace W {
+    using V::f1;
+    struct S {
+      friend void f2();
+    };
+    void f3();
+    inline namespace N {
+      void f3();
+      void f4();
+    }
+  }
+  void W::f1() {} //<SPAN CLASS="cmnt"> error: </SPAN>f1<SPAN CLASS="cmnt"> is not nominable in </SPAN>W
+  void V::f1() {} //<SPAN CLASS="cmnt"> OK</SPAN>
+  void W::f2() {} //<SPAN CLASS="cmnt"> OK</SPAN>
+  void W::f3() {} //<SPAN CLASS="cmnt"> error: nominable declarations of </SPAN>f3<SPAN CLASS="cmnt"> have different target scopes </SPAN>W<SPAN CLASS="cmnt"> and </SPAN>W::N
+  void W::f4() {} //<SPAN CLASS="cmnt"> OK</SPAN>
+  
+  void V::f2() {} //<SPAN CLASS="cmnt"> error: </SPAN>f2<SPAN CLASS="cmnt"> is not yet a member of </SPAN>V
+  namespace V {
+    void f2();
+  }
+</PRE>
+
+</LI>
+</OL>
+
+<BR><BR>
+</BODY>
+</HTML>

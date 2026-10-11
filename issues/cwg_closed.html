@@ -33,7 +33,7 @@
       Date:
      </TD>
 <TD>
-      &#160;2026-10-11</TD>
+      &#160;2026-12-10</TD>
 </TR>
 <TR>
 <TD ALIGN="RIGHT">
@@ -74,7 +74,7 @@
       
 
      Revision
-     121a</H2></CENTER>
+     121c</H2></CENTER>
 <BR><P>
       This document contains the C++ core language issues for which the
       Committee (J16 + WG21) has decided that no action is required,
@@ -13952,6 +13952,85 @@ should be <I>assignment-expression</I> instead.</P>
 editor.</P>
 
 <BR><BR><HR>
+<A NAME="1706"></A><H4>1706.
+  
+<TT>alignas</TT> pack expansion syntax
+</H4>
+<B>Section: </B>9.13.1&#160; [<A href="
+   https://wg21.link/dcl.attr.grammar">dcl.attr.grammar</A>]
+ &#160;&#160;&#160;
+
+ <B>Status: </B>NAD
+ &#160;&#160;&#160;
+
+ <B>Submitter: </B>Daveed Vandevoorde
+ &#160;&#160;&#160;
+
+ <B>Date: </B>2013-06-26<BR>
+
+
+<P>The grammar for <I>alignment-specifier</I> in 9.13.1 [<A href="
+   https://wg21.link/dcl.attr.grammar#1">dcl.attr.grammar</A>] paragraph 1
+is:</P>
+
+<UL>
+<I>alignment-specifier:</I>
+<UL>
+<TT>alignas (</TT> <I>type-id</I> <TT>...</TT><I><SUB>opt</SUB></I><TT>)</TT><BR>
+<TT>alignas (</TT> <I>assignment-expression</I> <TT>...</TT><I><SUB>opt</SUB></I><TT>)</TT>
+
+</UL>
+</UL>
+
+<P>where the ellipsis indicates pack expansion.  Naively, one would expect
+that the expansion would result in forms like</P>
+
+<PRE>
+    alignas()
+    alignas(1, 2)
+    alignas(int, double)
+</PRE>
+
+<P>but none of those forms is given any meaning by the current wording.
+Instead, 13.7.4 [<A href="
+   https://wg21.link/temp.variadic#4">temp.variadic</A>] paragraph 4 says,</P>
+
+<BLOCKQUOTE>
+
+In an <I>alignment-specifier</I> (9.13.2 [<A href="
+   https://wg21.link/dcl.align">dcl.align</A>]); the pattern
+is the <I>alignment-specifier</I> without the ellipsis.
+
+</BLOCKQUOTE>
+
+<P>Presumably this means that something like <TT>alignas(T...)</TT> would
+expand to something like</P>
+
+<PRE>
+    alignas(int) alignas(double)
+</PRE>
+
+<P>This is counterintuitive and should be reexamined.</P>
+
+
+
+<P>See also messages <A href="
+   http://listarchives.isocpp.org/cgi-bin/wg21/message?wg=core&amp;msg=24016">24016</A> through <A href="
+   http://listarchives.isocpp.org/cgi-bin/wg21/message?wg=core&amp;msg=24021">24021</A>.</P>
+
+<P><B>Notes from the February, 2014 meeting:</B></P>
+
+<P>CWG decided to change the pack expansion of <TT>alignas</TT> so that
+the <I>type-id</I> or <I>assignment-expression</I> is repeated inside
+the parentheses and to change the definition of <TT>alignas</TT> to
+accept multiple arguments with the same meaning as multiple <TT>alignas</TT>
+specifiers.</P>
+
+<P><B>CWG 2026-11-21</B></P>
+
+<P>This is a design change; a paper to EWG is needed.</P>
+
+<BR><BR><HR>
 <A NAME="2279"></A><H4>2279.
   
 Multiple <I>attribute-specifier</I>s in one <I>attribute-list</I>
@@ -18732,6 +18811,78 @@ The description of the conditional operator in
    https://wg21.link/expr.cond">expr.cond</A>]
 
 handles the lvalue case before the prototype is considered.</P>
+<BR><BR><HR>
+<A NAME="205"></A><H4>205.
+  
+Templates and static data members
+</H4>
+<B>Section: </B>Clause 13&#160; [<A href="
+   https://wg21.link/temp">temp</A>]
+ &#160;&#160;&#160;
+
+ <B>Status: </B>NAD
+ &#160;&#160;&#160;
+
+ <B>Submitter: </B>Mike Miller
+ &#160;&#160;&#160;
+
+ <B>Date: </B>11 Feb 2000<BR>
+
+
+
+<P>Static data members of template classes and of nested classes of
+template classes are not themselves templates but receive much the
+same treatment as template.  For instance,
+Clause 13 [<A href="
+   https://wg21.link/temp#1">temp</A>] paragraph 1
+says that templates
+are only "classes or functions" but implies that "a static data member
+of a class template or of a class nested within a class template" is
+defined using the <I>template-declaration</I> syntax.</P>
+
+<P>There are many places in the clause, however, where static data
+members of one sort or another are overlooked.  For instance,
+Clause 13 [<A href="
+   https://wg21.link/temp#6">temp</A>] paragraph 6
+allows static data
+members of class templates to be declared with the <TT>export</TT>
+keyword.  I would expect that static data members of (non-template)
+classes nested within class templates could also be exported, but they
+are not mentioned here.</P>
+
+<P>Paragraph 8, however, overlooks static data members altogether and
+deals only with "templates" in defining the effect of the
+<TT>export</TT> keyword; there is no description of the semantics of
+defining a static data member of a template to be exported.</P>
+
+<P>These are just two instances of a systematic problem.  The entire
+clause needs to be examined to determine which statements about
+"templates" apply to static data members, and which statements about
+"static data members of class templates" also apply to static data
+members of non-template classes nested within class templates.</P>
+
+<P>(The question also applies to member functions of template classes;
+see <A HREF="cwg_defects.html#217">issue 217</A>, where the phrase
+"non-template function" in 9.3.4.7 [<A href="
+   https://wg21.link/dcl.fct.default#4">dcl.fct.default</A>] paragraph 4
+is apparently intended <I>not</I> to include non-template member
+functions of template classes.  See also <A HREF="cwg_defects.html#108">issue 108</A>, which would benefit from understanding nested classes of
+class templates as templates.  Also, see <A HREF="cwg_defects.html#249">issue 249</A>, in which the usage of the phrase "member function
+template" is questioned.)</P>
+
+<P><B>Notes from the 4/02 meeting:</B></P>
+
+<P>Daveed Vandevoorde will propose appropriate terminology.</P>
+
+<P><B>CWG 2026-11-21</B></P>
+
+<P>The <TT>export</TT> facility was removed with paper N3065, adopted
+in March, 2010.  The term "templated entity"
+(13.1 [<A href="
+   https://wg21.link/temp.pre">temp.pre</A>]) was introduced by paper P0391R0
+(Introducing the term "templated entity"), adopted at the June, 2016
+meeting, to cover non-templates nested inside templates.</P>
+
 <BR><BR><HR>
 <A NAME="728"></A><H4>728.
   

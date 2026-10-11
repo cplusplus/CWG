@@ -24,10 +24,10 @@
 </HEAD>
 <BODY>
 <P><EM>This is an unofficial snapshot of the ISO/IEC JTC1 SC22 WG21
-  Core Issues List revision 121a.
+  Core Issues List revision 121c.
   See http://www.open-std.org/jtc1/sc22/wg21/ for the official
   list.</EM></P>
-<P>2026-10-10</P>
+<P>2026-12-10</P>
 <HR>
 <A NAME="3234"></A><H4>3234.
   
@@ -37,7 +37,7 @@ explicit and eligible constructors
    https://wg21.link/special">special</A>]
  &#160;&#160;&#160;
 
- <B>Status: </B>open
+ <B>Status: </B>DR
  &#160;&#160;&#160;
 
  <B>Submitter: </B>Jason Merrill
@@ -45,6 +45,8 @@ explicit and eligible constructors
 
  <B>Date: </B>2026-09-30<BR>
 
+
+<P>[Accepted as a DR at the November, 2026 meeting.]</P>
 
 
 
@@ -75,7 +77,7 @@ causes it to be deleted (9.6.2 [<A href="
 the public copy constructor is selected by overload resolution when
 used at #2.</P>
 
-<P><U>Possible resolution:</U></P>
+<P><B>Proposed resolution (approved by CWG 2026-10-16):</B></P>
 
 <P>Change in 11.4.4 [<A href="
    https://wg21.link/special#6">special</A>] paragraph 6 as follows:</P>
@@ -89,22 +91,43 @@ which:
 <LI>the associated constraints (13.5 [<A href="
    https://wg21.link/temp.constr">temp.constr</A>]), if any,
 are satisfied, and</LI>
-<LI>no special member function of the same kind <INS>and at most as
-explict (9.2.3 [<A href="
-   https://wg21.link/dcl.fct.spec">dcl.fct.spec</A>])</INS> whose associated
-constraints, if any, are satisfied is more constrained
-(13.5.5 [<A href="
-   https://wg21.link/temp.constr.order">temp.constr.order</A>])<DEL>.</DEL><INS>,</INS>
+<LI>
+<INS>there exists</INS> no special member function
+<UL>
+<LI>
+<INS>that is</INS> of the same kind<INS>,</INS>
+</LI>
+<LI><INS>that is not more
+explicit,</INS></LI>
+<LI>whose associated constraints, if any, are satisfied<INS>, and</INS>
+</LI>
+<LI>
+<INS>that</INS> is more constrained (13.5.5 [<A href="
+   https://wg21.link/temp.constr.order">temp.constr.order</A>])<INS>,</INS>
 </LI>
 </UL>
-
-<P class="ins">
-where a function F1 is at most as explicit as a function F2 if
-<UL class="ins">
-<LI>both are explicit or neither is or</LI>
-<LI>F1 is not explicit and F2 is explicit.</LI>
+<INS>where a function F1 is more explicit than a function F2 if F1 is
+explicit (9.2.3 [<A href="
+   https://wg21.link/dcl.fct.spec">dcl.fct.spec</A>]) and F2 is not</INS>.</LI>
 </UL>
-</P>
+
+<P class="ins">[ Example:</P>
+<PRE class="ins">
+  template &lt;class T&gt;
+  struct X {
+    X() = default;
+    X(const X&amp;) = default;                         //<SPAN CLASS="cmnt"> #1</SPAN>
+  private:
+    explicit X(const X&amp;) requires true = default;  //<SPAN CLASS="cmnt"> #2</SPAN>
+  };
+
+  int main() {
+    X&lt;int&gt; x;
+    X&lt;int&gt; x2 = x;     //<SPAN CLASS="cmnt"> OK, selects #1; both #1 and #2 are eligible</SPAN>
+  }
+</PRE>
+
+<P class="ins"> -- end example]</P>
 
 </BLOCKQUOTE>
 
