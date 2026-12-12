@@ -27,7 +27,7 @@
   Core Issues List revision 121c.
   See http://www.open-std.org/jtc1/sc22/wg21/ for the official
   list.</EM></P>
-<P>2026-12-11</P>
+<P>2026-12-12</P>
 <HR>
 <A NAME="3246"></A><H4>3246.
   
@@ -37,7 +37,7 @@ Derived-to-base conversion on past-the-end pointer
    https://wg21.link/conv.ptr">conv.ptr</A>]
  &#160;&#160;&#160;
 
- <B>Status: </B>open
+ <B>Status: </B>tentatively ready
  &#160;&#160;&#160;
 
  <B>Submitter: </B>Brian Bi
@@ -52,7 +52,48 @@ Derived-to-base conversion on past-the-end pointer
 <P>Is a derived-to-base conversion valid on a past-the-end pointer,
 if the base class is not transitively virtual?</P>
 
-<P><U>Suggested resolution (option 1)</U></P>
+<P><U>Suggested resolution (option 2) [SUPERSEDED]</U></P>
+
+<P>Change in 7.3.12 [<A href="
+   https://wg21.link/conv.ptr#3">conv.ptr</A>] paragraph 3 as follows:</P>
+
+<BLOCKQUOTE>
+
+A prvalue v of type &#8220;pointer to cv D&#8221;, where D is a
+complete class type, can be converted to a prvalue of type
+&#8220;pointer to cv B&#8221;, where B is a base class
+(11.7 [<A href="
+   https://wg21.link/class.derived">class.derived</A>]) of D. If B is an inaccessible
+(11.8 [<A href="
+   https://wg21.link/class.access">class.access</A>]) or ambiguous (6.5.2 [<A href="
+   https://wg21.link/class.member.lookup">class.member.lookup</A>])
+base class of D, a program that necessitates this conversion is
+ill-formed. If v is a null pointer value, the result is a null pointer
+value. Otherwise, if B is a transitively virtual base class of D
+(11.7.2 [<A href="
+   https://wg21.link/class.mi">class.mi</A>]) and v does not point to an object whose
+type is similar (7.3.6 [<A href="
+   https://wg21.link/conv.qual">conv.qual</A>]) to D and that is within
+its lifetime or within its period of construction or destruction
+(11.9.5 [<A href="
+   https://wg21.link/class.cdtor">class.cdtor</A>]), the behavior is undefined
+(F.3.9 [<A href="
+   https://wg21.link/ub:conv.ptr.virtual.base">ub:conv.ptr.virtual.base</A>]). Otherwise, the result is a pointer to
+the base class subobject of the <INS>(possibly hypothetical)
+(6.9.2 [<A href="
+   https://wg21.link/basic.types.trivial">basic.types.trivial</A>])</INS> derived class object.
+
+</BLOCKQUOTE>
+
+<P><B>CWG 2026-12-11</B></P>
+
+<P>CWG observed that the requirement to be able to represent a
+past-the-end pointer requires only one additional byte in the address
+space (beyond the memory occupied by the object).  However, arbitrary
+derived-to-base conversions may add an arbitrary offset to a pointer,
+possibly reaching beyond the address space.</P>
+
+<P><B>Proposed resolution (approved by CWG 2026-12-11)</B></P>
 
 <OL>
 <LI>
@@ -121,41 +162,6 @@ object <DEL>within its lifetime</DEL> has undefined behavior.</P>
 
 </LI>
 </OL>
-
-<P><U>Suggested resolution (option 2)</U></P>
-
-<P>Change in 7.3.12 [<A href="
-   https://wg21.link/conv.ptr#3">conv.ptr</A>] paragraph 3 as follows:</P>
-
-
-
-<BLOCKQUOTE>
-
-A prvalue v of type &#8220;pointer to cv D&#8221;, where D is a
-complete class type, can be converted to a prvalue of type
-&#8220;pointer to cv B&#8221;, where B is a base class
-(11.7 [<A href="
-   https://wg21.link/class.derived">class.derived</A>]) of D. If B is an inaccessible
-(11.8 [<A href="
-   https://wg21.link/class.access">class.access</A>]) or ambiguous (6.5.2 [<A href="
-   https://wg21.link/class.member.lookup">class.member.lookup</A>])
-base class of D, a program that necessitates this conversion is
-ill-formed. If v is a null pointer value, the result is a null pointer
-value. Otherwise, if B is a transitively virtual base class of D
-(11.7.2 [<A href="
-   https://wg21.link/class.mi">class.mi</A>]) and v does not point to an object whose
-type is similar (7.3.6 [<A href="
-   https://wg21.link/conv.qual">conv.qual</A>]) to D and that is within
-its lifetime or within its period of construction or destruction
-(11.9.5 [<A href="
-   https://wg21.link/class.cdtor">class.cdtor</A>]), the behavior is undefined
-(F.3.9 [<A href="
-   https://wg21.link/ub:conv.ptr.virtual.base">ub:conv.ptr.virtual.base</A>]). Otherwise, the result is a pointer to
-the base class subobject of the <INS>(possibly hypothetical)
-(6.9.2 [<A href="
-   https://wg21.link/basic.types.trivial">basic.types.trivial</A>])</INS> derived class object.
-
-</BLOCKQUOTE>
 
 <BR><BR>
 </BODY>
