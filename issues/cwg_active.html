@@ -29964,6 +29964,40 @@ instantiations across different translation units.</P>
 
 <P>The matter should be revisited in light of this new information.</P>
 
+<P><B>CWG 2026-12-11</B></P>
+
+<P>CWG believes this regression is acceptable; in the rare cases where
+the pointer value matters, a named variable can be introduced.</P>
+
+<P><U>Possible resolution:</U></P>
+
+<P>Add a new section in C.5.2 [<A href="
+   https://wg21.link/diff.cpp14.lex">diff.cpp14.lex</A>] as follows:</P>
+
+<BLOCKQUOTE class="ins">
+
+<B>Affected subclause:</B> 5.13.5 [<A href="
+   https://wg21.link/lex.string">lex.string</A>]<BR>
+<B>Change:</B> Repeated evaluations of a <I>string-literal</I> can yield different string literal objects.<BR>
+<B>Rationale:</B> Necessary to avoid undue implementation burden for inline functions, template instantiations, and constant evaluation.<BR>
+<B>Effect on original feature:</B>
+Valid C++ 2014 code may produce different results
+in this revision of C++.<BR>
+[<I>Example 1:</I>
+<PRE>
+   const char *f() { return "abc"; }
+   bool b = f() == f();  //<SPAN CLASS="cmnt"> was guaranteed </SPAN>true<SPAN CLASS="cmnt">, now unspecified</SPAN>
+
+   const char *g() {
+     static const char s[] = "abc";
+     return s;
+   }
+   bool b2 = g() == g();  //<SPAN CLASS="cmnt"> guaranteed </SPAN>true
+</PRE>
+&#8212;<I>end example</I>]
+
+</BLOCKQUOTE>
+
 <BR><BR><HR>
 <A NAME="1266"></A><H4>1266.
   
@@ -37215,9 +37249,28 @@ must not compare equal.</P>
 
 <P>CWG opined that returning a pointer past the end of an unspecified
 object is the preferable outcome. The disappointing fact that
-different <I>new-expression</I>s may return a pointer representing the
+different <I>new-expression</I>s may return pointers representing the
 same address (if at least one of the <I>new-expression</I>s is
 creating an array with no elements) is acceptable.</P>
+
+<P><U>Possible resolution:</U></P>
+
+<P>Change in 7.6.2.8 [<A href="
+   https://wg21.link/expr.new#11">expr.new</A>] paragraph 11 as follows:</P>
+
+<BLOCKQUOTE>
+
+When the allocated type is &#8220;array of N T&#8221; (that is,
+the <I>noptr-new-declarator</I> syntax is used or
+the <I>new-type-id</I> or <I>nofun-type-id</I> denotes an array type),
+the <I>new-expression</I> yields a prvalue of type &#8220;pointer to
+T&#8221; that points to the initial element <DEL>(if any)</DEL> of the
+array<INS>; if the array has no elements, the result points
+past-the-end of an unspecified object</INS>. Otherwise, let T be the
+allocated type; the <I>new-expression</I> is a prvalue of type
+&#8220;pointer to T&#8221; that points to the object created.
+
+</BLOCKQUOTE>
 
 <BR><BR><HR>
 <A NAME="2592"></A><H4>2592.
@@ -40412,6 +40465,44 @@ inventing a constrained template parameter.</LI>
 
 <P>CWG leaned towards the third bullet: limit "equivalent" to
 non-constrainted <TT>auto</TT> parameters.</P>
+
+<P><U>Possible resolution:</U></P>
+
+<P>Change in 9.3.4.6 [<A href="
+   https://wg21.link/dcl.fct#23">dcl.fct</A>] paragraph 23 as follows:</P>
+
+
+
+<BLOCKQUOTE>
+
+An <I>abbreviated function template</I> is a function declaration that
+has one or more generic parameter type placeholders
+(9.2.9.7 [<A href="
+   https://wg21.link/dcl.spec.auto">dcl.spec.auto</A>]). An abbreviated function template is
+<DEL>equivalent</DEL> <INS>transformed</INS> to a function template
+(13.7.7 [<A href="
+   https://wg21.link/temp.fct">temp.fct</A>]) whose <I>template-parameter-list</I>
+includes one invented <I>type-parameter</I> for each generic parameter
+type placeholder of the function declaration, in order of
+appearance. For a <I>placeholder-type-specifier</I> of the
+form <TT>auto</TT>, the invented parameter is an unconstrained
+<I>type-parameter</I>. For a <I>placeholder-type-specifier</I> of the
+form <I>type-constraint</I> <TT>auto</TT>, the invented parameter is
+a <I>type-parameter</I> with that <I>type-constraint</I>. The
+invented <I>type-parameter</I> declares a template parameter pack if
+the corresponding <I>parameter-declaration</I> declares a function
+parameter pack. <INS>An abbreviated function template is equivalent
+(13.7.7.2 [<A href="
+   https://wg21.link/temp.over.link">temp.over.link</A>]) to its corresponding transformed
+function template only if all invented <I>type-parameter</I>s are
+unconstrained.</INS> If the placeholder contains decltype(auto), the
+program is ill-formed. The adjusted function parameters of an
+abbreviated function template are derived from
+the <I>parameter-declaration-clause</I> by replacing each occurrence
+of a placeholder with the name of the corresponding
+invented <I>type-parameter</I> .
+
+</BLOCKQUOTE>
 
 <BR><BR><HR>
 <A NAME="2942"></A><H4>2942.
