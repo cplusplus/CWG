@@ -92,6 +92,40 @@ instantiations across different translation units.</P>
 
 <P>The matter should be revisited in light of this new information.</P>
 
+<P><B>CWG 2026-12-11</B></P>
+
+<P>CWG believes this regression is acceptable; in the rare cases where
+the pointer value matters, a named variable can be introduced.</P>
+
+<P><U>Possible resolution:</U></P>
+
+<P>Add a new section in C.5.2 [<A href="
+   https://wg21.link/diff.cpp14.lex">diff.cpp14.lex</A>] as follows:</P>
+
+<BLOCKQUOTE class="ins">
+
+<B>Affected subclause:</B> 5.13.5 [<A href="
+   https://wg21.link/lex.string">lex.string</A>]<BR>
+<B>Change:</B> Repeated evaluations of a <I>string-literal</I> can yield different string literal objects.<BR>
+<B>Rationale:</B> Necessary to avoid undue implementation burden for inline functions, template instantiations, and constant evaluation.<BR>
+<B>Effect on original feature:</B>
+Valid C++ 2014 code may produce different results
+in this revision of C++.<BR>
+[<I>Example 1:</I>
+<PRE>
+   const char *f() { return "abc"; }
+   bool b = f() == f();  //<SPAN CLASS="cmnt"> was guaranteed </SPAN>true<SPAN CLASS="cmnt">, now unspecified</SPAN>
+
+   const char *g() {
+     static const char s[] = "abc";
+     return s;
+   }
+   bool b2 = g() == g();  //<SPAN CLASS="cmnt"> guaranteed </SPAN>true
+</PRE>
+&#8212;<I>end example</I>]
+
+</BLOCKQUOTE>
+
 <BR><BR>
 </BODY>
 </HTML>
