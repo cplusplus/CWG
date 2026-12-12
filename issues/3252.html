@@ -1,0 +1,106 @@
+<HTML>
+<HEAD>
+<meta charset="us-ascii">
+<TITLE>
+    CWG Issue 3252</TITLE>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<STYLE TYPE="text/css">
+  INS { text-decoration:none; font-weight:bold; background-color:#A0FFA0 }
+  .INS { text-decoration:none; background-color:#D0FFD0 }
+  DEL { text-decoration:line-through; background-color:#FFA0A0 }
+  .DEL { text-decoration:line-through; background-color: #FFD0D0 }
+  @media (prefers-color-scheme: dark) {
+    HTML { background-color:#202020; color:#f0f0f0; }
+    A { color:#5bc0ff; }
+    A:visited { color:#c6a8ff; }
+    A:hover, a:focus { color:#afd7ff; }
+    INS { background-color:#033a16; color:#aff5b4; }
+    .INS { background-color: #033a16; }
+    DEL { background-color:#67060c; color:#ffdcd7; }
+    .DEL { background-color:#67060c; }
+  }
+  SPAN.cmnt { font-family:Times; font-style:italic }
+</STYLE>
+</HEAD>
+<BODY>
+<P><EM>This is an unofficial snapshot of the ISO/IEC JTC1 SC22 WG21
+  Core Issues List revision 121c.
+  See http://www.open-std.org/jtc1/sc22/wg21/ for the official
+  list.</EM></P>
+<P>2026-12-12</P>
+<HR>
+<A NAME="3252"></A><H4>3252.
+  
+Defaulted comparison operator with cv-qualified parameters
+</H4>
+<B>Section: </B>11.10.1&#160; [<A href="
+   https://wg21.link/class.compare.default">class.compare.default</A>]
+ &#160;&#160;&#160;
+
+ <B>Status: </B>open
+ &#160;&#160;&#160;
+
+ <B>Submitter: </B>Alan Voore
+ &#160;&#160;&#160;
+
+ <B>Date: </B>2026-11-20<BR>
+
+
+<P>(From submission
+<A HREF="https://github.com/cplusplus/CWG/issues/1035">#1035</A>.)</P>
+
+<P>Consider the implementation variance for this example:</P>
+
+<PRE>
+  struct M {};
+  constexpr bool operator==(const M&amp;, const M&amp;) { return true; }
+  constexpr bool operator==(M&amp;, M&amp;) { return false; }
+
+  struct B {
+    M m;
+    friend constexpr bool operator==(B, B);
+  };
+  constexpr bool operator==(const B, const B) = default;
+
+  struct C {
+    M m;
+    friend constexpr bool operator==(const C, const C);
+  };
+  constexpr bool operator==(C, C) = default;
+
+  struct D {
+    M m;
+    friend constexpr bool operator==(const D, const D) = default;
+  };
+
+  static_assert( B{} == B{} ); //<SPAN CLASS="cmnt"> fails in GCC, MSVC, EDG</SPAN>
+  static_assert( C{} == C{} ); //<SPAN CLASS="cmnt"> fails in Clang, GCC, EDG</SPAN>
+  static_assert( D{} == D{} ); //<SPAN CLASS="cmnt"> fails in GCC, EDG; Clang rejects D</SPAN>
+</PRE>
+
+<P><U>Possible resolution:</U></P>
+
+<P>Change in 11.10.1 [<A href="
+   https://wg21.link/class.compare.default#1">class.compare.default</A>] paragraph 1 as follows:</P>
+
+<BLOCKQUOTE>
+
+A defaulted comparison operator function
+(12.4.3 [<A href="
+   https://wg21.link/over.binary">over.binary</A>]) shall be a non-template function that
+<UL>
+<LI>is a non-static member or friend of some class C,</LI>
+<LI>is defined as defaulted in C or in a context where C is complete,
+and</LI>
+<LI>either has two parameters of type <DEL>const C&amp;</DEL>
+<INS>"lvalue reference to const <TT>C</TT>"</INS> or two parameters of
+type C <INS>(with no cv-qualification)</INS>, where the implicit
+object parameter (if any) is considered to be the first
+parameter.</LI>
+</UL>
+
+</BLOCKQUOTE>
+
+<BR><BR>
+</BODY>
+</HTML>
