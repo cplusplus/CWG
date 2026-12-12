@@ -1,0 +1,132 @@
+<HTML>
+<HEAD>
+<meta charset="us-ascii">
+<TITLE>
+    CWG Issue 3255</TITLE>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<STYLE TYPE="text/css">
+  INS { text-decoration:none; font-weight:bold; background-color:#A0FFA0 }
+  .INS { text-decoration:none; background-color:#D0FFD0 }
+  DEL { text-decoration:line-through; background-color:#FFA0A0 }
+  .DEL { text-decoration:line-through; background-color: #FFD0D0 }
+  @media (prefers-color-scheme: dark) {
+    HTML { background-color:#202020; color:#f0f0f0; }
+    A { color:#5bc0ff; }
+    A:visited { color:#c6a8ff; }
+    A:hover, a:focus { color:#afd7ff; }
+    INS { background-color:#033a16; color:#aff5b4; }
+    .INS { background-color: #033a16; }
+    DEL { background-color:#67060c; color:#ffdcd7; }
+    .DEL { background-color:#67060c; }
+  }
+  SPAN.cmnt { font-family:Times; font-style:italic }
+</STYLE>
+</HEAD>
+<BODY>
+<P><EM>This is an unofficial snapshot of the ISO/IEC JTC1 SC22 WG21
+  Core Issues List revision 121c.
+  See http://www.open-std.org/jtc1/sc22/wg21/ for the official
+  list.</EM></P>
+<P>2026-12-12</P>
+<HR>
+<A NAME="3255"></A><H4>3255.
+  
+Overflow when auto-incrementing enumerator for fixed underlying type
+</H4>
+<B>Section: </B>9.8.1&#160; [<A href="
+   https://wg21.link/dcl.enum">dcl.enum</A>]
+ &#160;&#160;&#160;
+
+ <B>Status: </B>open
+ &#160;&#160;&#160;
+
+ <B>Submitter: </B>Jan Schultke
+ &#160;&#160;&#160;
+
+ <B>Date: </B>2026-12-03<BR>
+
+
+<P>(From submission
+<A HREF="https://github.com/cplusplus/CWG/issues/1044">#1044</A>.)</P>
+
+<P>Consider:</P>
+
+<PRE>
+  enum E : unsigned {
+    A = -1u,
+    B,         //<SPAN CLASS="cmnt"> GCC and Clang reject, MSVC accepts with </SPAN>B == 0
+  };
+</PRE>
+
+<P><U>Suggested resolution:</U></P>
+
+<OL>
+<LI>
+<P>Change in 6.9.3 [<A href="
+   https://wg21.link/basic.fundamental#2">basic.fundamental</A>] paragraph 2 as follows:</P>
+
+<BLOCKQUOTE>
+
+... An unsigned integer type has the same width N as the corresponding
+signed integer type. The range of representable values for the
+unsigned type is 0 to 2^N - 1 (inclusive); arithmetic <INS>expressions
+(Clause 7 [<A href="
+   https://wg21.link/expr">expr</A>])</INS> for the unsigned type <DEL>is
+performed</DEL> <INS>are evaluated</INS> modulo 2^N.
+
+</BLOCKQUOTE>
+</LI>
+
+<LI>
+<P>Change 9.8.1 [<A href="
+   https://wg21.link/dcl.enum#3">dcl.enum</A>] paragraph 3 (after applying
+<A HREF="3248.html">issue 3248</A>) as follows:</P>
+
+<BLOCKQUOTE>
+
+The identifiers in an <I>enumerator-list</I> are declared as
+constants, and can appear wherever constants are required. The same
+identifier shall not appear as the name of multiple enumerators in
+an <I>enumerator-list</I>.
+<DEL>An <I>enumerator-definition</I> with =
+gives the associated enumerator the value indicated by</DEL>
+<INS>The value of an <I>enumerator</I> is determined as follows:</INS>
+<UL>
+<LI>
+<INS>If the <I>enumerator-definition</I> is of the form</INS>
+<PRE class="ins">
+  <I>enumerator</I> = <I>constant-expression</I>
+</PRE>
+<INS>the enumerator value is the value of</INS>
+the <I>constant-expression</I>.</LI>
+
+<LI>
+<DEL>An <I>enumerator-definition</I>
+without = gives the associated <I>enumerator</I> the value zero</DEL>
+<INS>Otherwise,</INS> if it is the
+first <I>enumerator-definition</I>, <INS>the value is zero.</INS>
+</LI>
+
+<LI>
+<DEL>, and</DEL> <INS>Otherwise, the value is</INS> the value of
+the previous <I>enumerator</I> increased by one <DEL>otherwise</DEL>
+<INS>; if the underlying type is fixed, the increased value shall be
+representable in the underlying type</INS>.</LI>
+</UL>
+
+[<I>Example 2:</I>
+
+<PRE>
+  enum { a, b, c=0 };
+  enum { d, e, f=e+2 };
+  <INS>enum : unsigned { A = -1u, B };   //<SPAN CLASS="cmnt"> error</SPAN></INS>
+</PRE>
+-- end example ]
+</BLOCKQUOTE>
+
+</LI>
+</OL>
+
+<BR><BR>
+</BODY>
+</HTML>
