@@ -27,7 +27,7 @@
   Core Issues List revision 121c.
   See http://www.open-std.org/jtc1/sc22/wg21/ for the official
   list.</EM></P>
-<P>2026-12-10</P>
+<P>2026-12-12</P>
 <HR>
 <A NAME="3034"></A><H4>3034.
   
@@ -37,7 +37,7 @@ Infinite recursion should hit an implementation limit
    https://wg21.link/temp.inst">temp.inst</A>]
  &#160;&#160;&#160;
 
- <B>Status: </B>tentatively ready
+ <B>Status: </B>review
  &#160;&#160;&#160;
 
  <B>Submitter: </B>Timur Doumler
@@ -54,8 +54,10 @@ yield undefined behavior in 13.9.2 [<A href="
 However, instantiation should be subject to compile-time
 implementation limits and not cause runtime undefined behavior.</P>
 
-<P><B>Proposed resolution (approved by CWG 2026-10-27):</B></P>
+<P><B>Proposed resolution (December, 2026):</B></P>
 
+<OL>
+<LI>
 <P>Change in 13.9.2 [<A href="
    https://wg21.link/temp.inst#16">temp.inst</A>] paragraph 16 as follows:</P>
 
@@ -66,9 +68,43 @@ on the total depth of recursive instantiations
 (Clause Annex B [<A href="
    https://wg21.link/implimits">implimits</A>]), which could involve more than one
 template. <DEL>The result of an infinite recursion in instantiation is
-undefined.</DEL>
+undefined (F.7.1 [<A href="
+   https://wg21.link/ub:temp.inst.inf.recursion">ub:temp.inst.inf.recursion</A>]).</DEL>
 
 </BLOCKQUOTE>
+</LI>
+
+<LI>
+<P>Remove F.7.1 [<A href="
+   https://wg21.link/ub:temp.inst.inf.recursion">ub:temp.inst.inf.recursion</A>]:</P>
+
+<BLOCKQUOTE class="del">
+<P>F.7.1 [ub:temp.inst.inf.recursion]</P>
+<P>Specified in: 13.9.2 [<A href="
+   https://wg21.link/temp.inst">temp.inst</A>]</P>
+
+<P>The result of an infinite recursion in template instantiation is undefined.</P>
+
+<P>[<I>Example 1:</I>
+</P>
+<PRE>
+  template &lt;class T&gt;
+  class X {
+    X&lt;T&gt; *p;    //<SPAN CLASS="cmnt"> OK</SPAN>
+    X&lt;T *&gt; a;   //<SPAN CLASS="cmnt"> implicit instantiation of X&lt;T&gt; requires</SPAN>
+                      //<SPAN CLASS="cmnt"> the implicit instantiation of X&lt;T*&gt; which requires</SPAN>
+                      //<SPAN CLASS="cmnt"> the implicit instantiation of X&lt;T**&gt; which . . .</SPAN>
+  };
+  int main() {
+  X&lt;int&gt; x;  //<SPAN CLASS="cmnt"> undefined behavior, instantiation will lead to infinite recursion</SPAN>
+  }
+</PRE>
+&#8212;<I>end example</I>]
+
+</BLOCKQUOTE>
+</LI>
+</OL>
+
 
 <BR><BR>
 </BODY>
