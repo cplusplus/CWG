@@ -1,0 +1,129 @@
+<HTML>
+<HEAD>
+<meta charset="us-ascii">
+<TITLE>
+    CWG Issue 3258</TITLE>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<STYLE TYPE="text/css">
+  INS { text-decoration:none; font-weight:bold; background-color:#A0FFA0 }
+  .INS { text-decoration:none; background-color:#D0FFD0 }
+  DEL { text-decoration:line-through; background-color:#FFA0A0 }
+  .DEL { text-decoration:line-through; background-color: #FFD0D0 }
+  @media (prefers-color-scheme: dark) {
+    HTML { background-color:#202020; color:#f0f0f0; }
+    A { color:#5bc0ff; }
+    A:visited { color:#c6a8ff; }
+    A:hover, a:focus { color:#afd7ff; }
+    INS { background-color:#033a16; color:#aff5b4; }
+    .INS { background-color: #033a16; }
+    DEL { background-color:#67060c; color:#ffdcd7; }
+    .DEL { background-color:#67060c; }
+  }
+  SPAN.cmnt { font-family:Times; font-style:italic }
+</STYLE>
+</HEAD>
+<BODY>
+<P><EM>This is an unofficial snapshot of the ISO/IEC JTC1 SC22 WG21
+  Core Issues List revision 121c.
+  See http://www.open-std.org/jtc1/sc22/wg21/ for the official
+  list.</EM></P>
+<P>2026-12-13</P>
+<HR>
+<A NAME="3258"></A><H4>3258.
+  
+Varying interpretation of C-style cast and completeness of class
+</H4>
+<B>Section: </B>6.3&#160; [<A href="
+   https://wg21.link/basic.def.odr">basic.def.odr</A>]
+ &#160;&#160;&#160;
+
+ <B>Status: </B>open
+ &#160;&#160;&#160;
+
+ <B>Submitter: </B>Jay Ghiron
+ &#160;&#160;&#160;
+
+ <B>Date: </B>2026-12-05<BR>
+
+
+<P>(From submission
+<A HREF="https://github.com/cplusplus/CWG/issues/1046">#1046</A>.)</P>
+
+<P>Consider:</P>
+
+<PRE>
+  //<SPAN CLASS="cmnt"> TU 1</SPAN>
+  struct B;
+  struct C;
+  inline B* bar(C* p){
+    return(B*)p;        //<SPAN CLASS="cmnt"> #1</SPAN>
+  }
+
+  //<SPAN CLASS="cmnt"> TU 2</SPAN>
+  struct A{ int x; };
+  struct B{ int y; };
+  struct C : A, B {};
+  inline B* bar(C* p) {
+    return (B*)p;        //<SPAN CLASS="cmnt"> #2</SPAN>
+  }
+</PRE>
+
+<P>The interpretation of the cast at #1 vs. #2 differs. This ought to
+be an ODR violation.</P>
+
+<P>Also consider:</P>
+
+<PRE>
+  //<SPAN CLASS="cmnt"> TU1</SPAN>
+  struct S;
+  inline bool f() {
+    return []&lt;class T = S&gt; { return requires { T(); }; }();
+  }
+
+  //<SPAN CLASS="cmnt"> TU2</SPAN>
+  struct S {};
+  inline bool f() {
+    return []&lt;class T = S&gt; { return requires { T(); }; }();
+  }
+</PRE>
+
+<P><U>Suggested resolution:</U></P>
+
+<P>Change in 6.3 [<A href="
+   https://wg21.link/basic.def.odr#16">basic.def.odr</A>] paragraph 16 as follows:</P>
+
+<BLOCKQUOTE>
+
+<UL>
+<LI>...</LI>
+<LI class="ins">In each such definition, a class shall be complete if
+it is complete in any such definition and the interpretation of
+corresponding explicit type conversions (7.6.3 [<A href="
+   https://wg21.link/expr.cast">expr.cast</A>])
+depends on the completeness of the class.</LI>
+<LI class="ins">In each such definition,
+corresponding <I>requires-expresssion</I>s
+(7.5.8 [<A href="
+   https://wg21.link/expr.prim.req">expr.prim.req</A>]) shall have the same value.</LI>
+<LI class="ins">In each such definition,
+corresponding <I>reflect-expression</I>s
+(7.6.2.10 [<A href="
+   https://wg21.link/expr.reflect">expr.reflect</A>]) <INS>shall</INS> compute equivalent
+values (7.6.10 [<A href="
+   https://wg21.link/expr.eq">expr.eq</A>]).</LI>
+<LI>In each such definition, operators referred to, implicit calls to
+conversion functions, constructors, and allocation and deallocation
+functions shall refer to the same function, if any.</LI>
+<LI>...</LI>
+<LI class="del">In each such definition,
+corresponding <I>reflect-expression</I>s
+(7.6.2.10 [<A href="
+   https://wg21.link/expr.reflect">expr.reflect</A>]) compute equivalent values
+(7.6.10 [<A href="
+   https://wg21.link/expr.eq">expr.eq</A>]).</LI>
+</UL>
+
+</BLOCKQUOTE>
+<BR><BR>
+</BODY>
+</HTML>
