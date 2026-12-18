@@ -1,0 +1,104 @@
+<HTML>
+<HEAD>
+<meta charset="us-ascii">
+<TITLE>
+    CWG Issue 3259</TITLE>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<STYLE TYPE="text/css">
+  INS { text-decoration:none; font-weight:bold; background-color:#A0FFA0 }
+  .INS { text-decoration:none; background-color:#D0FFD0 }
+  DEL { text-decoration:line-through; background-color:#FFA0A0 }
+  .DEL { text-decoration:line-through; background-color: #FFD0D0 }
+  @media (prefers-color-scheme: dark) {
+    HTML { background-color:#202020; color:#f0f0f0; }
+    A { color:#5bc0ff; }
+    A:visited { color:#c6a8ff; }
+    A:hover, a:focus { color:#afd7ff; }
+    INS { background-color:#033a16; color:#aff5b4; }
+    .INS { background-color: #033a16; }
+    DEL { background-color:#67060c; color:#ffdcd7; }
+    .DEL { background-color:#67060c; }
+  }
+  SPAN.cmnt { font-family:Times; font-style:italic }
+</STYLE>
+</HEAD>
+<BODY>
+<P><EM>This is an unofficial snapshot of the ISO/IEC JTC1 SC22 WG21
+  Core Issues List revision 121c.
+  See http://www.open-std.org/jtc1/sc22/wg21/ for the official
+  list.</EM></P>
+<P>2026-12-18</P>
+<HR>
+<A NAME="3259"></A><H4>3259.
+  
+Similar complete object types should have the same representation and alignment
+</H4>
+<B>Section: </B>6.9&#160; [<A href="
+   https://wg21.link/basic.types">basic.types</A>]
+ &#160;&#160;&#160;
+
+ <B>Status: </B>open
+ &#160;&#160;&#160;
+
+ <B>Submitter: </B>Jay Ghiron
+ &#160;&#160;&#160;
+
+ <B>Date: </B>2026-10-21<BR>
+
+
+<P>(From submission
+<A HREF="https://github.com/cplusplus/CWG/issues/1022">#1022</A>.)</P>
+
+<P>Consider:</P>
+
+<PRE>
+  //<SPAN CLASS="cmnt">TU 1</SPAN>
+  int a[2];
+  inline auto foo(){
+    return sizeof(&amp;a);
+  }
+
+  //<SPAN CLASS="cmnt">TU 2</SPAN>
+  extern int a[];
+  inline auto foo(){
+    return sizeof(&amp;a);
+  }
+</PRE>
+
+<P>This is not an ODR violation, but the code does not make sense if
+the return values can be different.</P>
+
+<P><U>Possible resolution:</U></P>
+
+<P>Change and split 6.9.5 [<A href="
+   https://wg21.link/basic.compound#3">basic.compound</A>] paragraph 3 as follows:</P>
+
+<BLOCKQUOTE>
+
+... For purposes of pointer arithmetic (7.6.6 [<A href="
+   https://wg21.link/expr.add">expr.add</A>]) and
+comparison (7.6.9 [<A href="
+   https://wg21.link/expr.rel">expr.rel</A>], 7.6.10 [<A href="
+   https://wg21.link/expr.eq">expr.eq</A>]),
+a pointer past the end of the last element of an array x of n elements
+is considered to be equivalent to a pointer to a hypothetical array
+element n of x, and an object of type T that is not an array element
+is considered to belong to an array with one element of type T.
+
+<P>The value representation of pointer types is
+implementation-defined. Pointers to layout-compatible
+types <DEL>shall</DEL> have the same value representation and
+alignment requirements (6.8.3 [<A href="
+   https://wg21.link/basic.align">basic.align</A>]).
+<INS>Pointers to similar types have the same value representation and
+alignment requirements.</INS> [<I>Note 3:</I> Pointers to over-aligned
+types (6.8.3 [<A href="
+   https://wg21.link/basic.align">basic.align</A>]) have no special representation, but
+their range of valid values is restricted by the extended alignment
+requirement. &#8212;<I>end note</I>]
+</P>
+</BLOCKQUOTE>
+
+<BR><BR>
+</BODY>
+</HTML>
