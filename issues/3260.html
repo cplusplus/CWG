@@ -1,0 +1,114 @@
+<HTML>
+<HEAD>
+<meta charset="us-ascii">
+<TITLE>
+    CWG Issue 3260</TITLE>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<STYLE TYPE="text/css">
+  INS { text-decoration:none; font-weight:bold; background-color:#A0FFA0 }
+  .INS { text-decoration:none; background-color:#D0FFD0 }
+  DEL { text-decoration:line-through; background-color:#FFA0A0 }
+  .DEL { text-decoration:line-through; background-color: #FFD0D0 }
+  @media (prefers-color-scheme: dark) {
+    HTML { background-color:#202020; color:#f0f0f0; }
+    A { color:#5bc0ff; }
+    A:visited { color:#c6a8ff; }
+    A:hover, a:focus { color:#afd7ff; }
+    INS { background-color:#033a16; color:#aff5b4; }
+    .INS { background-color: #033a16; }
+    DEL { background-color:#67060c; color:#ffdcd7; }
+    .DEL { background-color:#67060c; }
+  }
+  SPAN.cmnt { font-family:Times; font-style:italic }
+</STYLE>
+</HEAD>
+<BODY>
+<P><EM>This is an unofficial snapshot of the ISO/IEC JTC1 SC22 WG21
+  Core Issues List revision 121c.
+  See http://www.open-std.org/jtc1/sc22/wg21/ for the official
+  list.</EM></P>
+<P>2026-12-19</P>
+<HR>
+<A NAME="3260"></A><H4>3260.
+  
+Bad example for constituent values
+</H4>
+<B>Section: </B>6.8.2&#160; [<A href="
+   https://wg21.link/intro.object">intro.object</A>]
+ &#160;&#160;&#160;
+
+ <B>Status: </B>open
+ &#160;&#160;&#160;
+
+ <B>Submitter: </B>Barry Revzin
+ &#160;&#160;&#160;
+
+ <B>Date: </B>2026-10-27<BR>
+
+
+<P>(From submission
+<A HREF="https://github.com/cplusplus/CWG/issues/1026">#1026</A>.)</P>
+
+<P>Consider the following example added to 6.8.2 [<A href="
+   https://wg21.link/intro.object#12">intro.object</A>] paragraph 12 by P3726R2:</P>
+
+<PRE>
+  struct A {
+    struct X {
+      int i;
+      int j;
+     };
+
+    struct Y {
+      X x1;
+      X x2;
+    };
+
+    union {
+      int i;
+      int arr[4];
+      Y y;
+    };
+  };
+
+  constexpr A v1; //<SPAN CLASS="cmnt"> OK, no constituent values</SPAN>
+</PRE>
+
+<P>However, this is ill-formed because <TT>A</TT> is not
+const-default-constructible (9.5.1 [<A href="
+   https://wg21.link/dcl.init.general">dcl.init.general</A>]), because no
+member of the anonymous union has a default member initializer.</P>
+
+<P><U>Suggested resolution:</U></P>
+
+<P>Remove 9.5.1 [<A href="
+   https://wg21.link/dcl.init.general#7.4.2">dcl.init.general</A>] bullet 7.4.2 as follows:</P>
+
+
+
+<BLOCKQUOTE>
+
+A type cv T is const-default-constructible if
+<UL>
+<LI>...</LI>
+<LI>T is a class type where
+<UL>
+<LI>each direct non-variant non-static data member of T has a default
+member initializer or is of const-default-constructible type,</LI>
+<LI class="del">if T is a union with at least one non-static data
+member, exactly one variant member has a default member
+initializer,</LI>
+<LI>if T is not a union, the type of each anonymous union
+member is const-default-constructible, and</LI>
+<LI>each potentially constructed base class of T is
+const-default-constructible; or</LI>
+</UL>
+</LI>
+<LI>...</LI>
+</UL>
+
+</BLOCKQUOTE>
+
+<BR><BR>
+</BODY>
+</HTML>
