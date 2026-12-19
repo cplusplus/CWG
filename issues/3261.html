@@ -1,0 +1,99 @@
+<HTML>
+<HEAD>
+<meta charset="us-ascii">
+<TITLE>
+    CWG Issue 3261</TITLE>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<STYLE TYPE="text/css">
+  INS { text-decoration:none; font-weight:bold; background-color:#A0FFA0 }
+  .INS { text-decoration:none; background-color:#D0FFD0 }
+  DEL { text-decoration:line-through; background-color:#FFA0A0 }
+  .DEL { text-decoration:line-through; background-color: #FFD0D0 }
+  @media (prefers-color-scheme: dark) {
+    HTML { background-color:#202020; color:#f0f0f0; }
+    A { color:#5bc0ff; }
+    A:visited { color:#c6a8ff; }
+    A:hover, a:focus { color:#afd7ff; }
+    INS { background-color:#033a16; color:#aff5b4; }
+    .INS { background-color: #033a16; }
+    DEL { background-color:#67060c; color:#ffdcd7; }
+    .DEL { background-color:#67060c; }
+  }
+  SPAN.cmnt { font-family:Times; font-style:italic }
+</STYLE>
+</HEAD>
+<BODY>
+<P><EM>This is an unofficial snapshot of the ISO/IEC JTC1 SC22 WG21
+  Core Issues List revision 121c.
+  See http://www.open-std.org/jtc1/sc22/wg21/ for the official
+  list.</EM></P>
+<P>2026-12-19</P>
+<HR>
+<A NAME="3261"></A><H4>3261.
+  
+Potentially non-unique objects with mutable subobjects
+</H4>
+<B>Section: </B>6.8.2&#160; [<A href="
+   https://wg21.link/intro.object">intro.object</A>]
+ &#160;&#160;&#160;
+
+ <B>Status: </B>open
+ &#160;&#160;&#160;
+
+ <B>Submitter: </B>Jay Ghiron
+ &#160;&#160;&#160;
+
+ <B>Date: </B>2026-12-11<BR>
+
+
+<P>(From submission
+<A HREF="https://github.com/cplusplus/CWG/issues/1047">#1047</A>.)</P>
+
+<P>Consider:</P>
+
+<PRE>
+  #include &lt;initializer_list&gt;
+  struct S {
+    mutable char x;
+  };
+  int main() {
+    auto a = {'?'};
+    auto b = { S{'?'} };
+    if(a.begin() == &amp;b.begin()-&gt;x) {    //<SPAN CLASS="cmnt"> unspecified</SPAN>
+      b.begin()-&gt;x='!';                 //<SPAN CLASS="cmnt"> but if it holds, then what does this do?</SPAN>
+      return*a.begin()=='?';
+    }
+  }
+</PRE>
+
+<P>The backing arrays are allowed to overlap, but it is unclear what
+this means for modifications.</P>
+
+<P><U>Possible resolution:</U></P>
+
+<P>Change in 6.8.2 [<A href="
+   https://wg21.link/intro.object#9">intro.object</A>] paragraph 9 as follows:</P>
+
+<BLOCKQUOTE>
+
+An object is a potentially non-unique object if it is
+<UL>
+<LI>a string literal object (5.13.5 [<A href="
+   https://wg21.link/lex.string">lex.string</A>]),</LI>
+<LI>the backing array of an initializer list
+(<DEL>9.5.4 [<A href="
+   https://wg21.link/dcl.init.ref">dcl.init.ref</A>]</DEL> <INS>9.5.5 [<A href="
+   https://wg21.link/dcl.init.list">dcl.init.list</A>]</INS>),
+<DEL>or</DEL>
+</LI>
+<LI>a template parameter object of array type
+(21.4.3 [<A href="
+   https://wg21.link/meta.define.static">meta.define.static</A>]), or</LI>
+<LI>a <INS>non-mutable</INS> subobject thereof.</LI>
+</UL>
+
+</BLOCKQUOTE>
+
+<BR><BR>
+</BODY>
+</HTML>
