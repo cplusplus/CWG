@@ -1,0 +1,93 @@
+<HTML>
+<HEAD>
+<meta charset="us-ascii">
+<TITLE>
+    CWG Issue 3268</TITLE>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<STYLE TYPE="text/css">
+  INS { text-decoration:none; font-weight:bold; background-color:#A0FFA0 }
+  .INS { text-decoration:none; background-color:#D0FFD0 }
+  DEL { text-decoration:line-through; background-color:#FFA0A0 }
+  .DEL { text-decoration:line-through; background-color: #FFD0D0 }
+  @media (prefers-color-scheme: dark) {
+    HTML { background-color:#202020; color:#f0f0f0; }
+    A { color:#5bc0ff; }
+    A:visited { color:#c6a8ff; }
+    A:hover, a:focus { color:#afd7ff; }
+    INS { background-color:#033a16; color:#aff5b4; }
+    .INS { background-color: #033a16; }
+    DEL { background-color:#67060c; color:#ffdcd7; }
+    .DEL { background-color:#67060c; }
+  }
+  SPAN.cmnt { font-family:Times; font-style:italic }
+</STYLE>
+</HEAD>
+<BODY>
+<P><EM>This is an unofficial snapshot of the ISO/IEC JTC1 SC22 WG21
+  Core Issues List revision 121c.
+  See http://www.open-std.org/jtc1/sc22/wg21/ for the official
+  list.</EM></P>
+<P>2026-12-25</P>
+<HR>
+<A NAME="3268"></A><H4>3268.
+  
+Accesses through constant references
+</H4>
+<B>Section: </B>7.3.2&#160; [<A href="
+   https://wg21.link/conv.lval">conv.lval</A>]
+ &#160;&#160;&#160;
+
+ <B>Status: </B>open
+ &#160;&#160;&#160;
+
+ <B>Submitter: </B>Abhinav Agarwal
+ &#160;&#160;&#160;
+
+ <B>Date: </B>2026-12-21<BR>
+
+
+<P>(From submission
+<A HREF="https://github.com/cplusplus/CWG/issues/1055">#1055</A>.)</P>
+
+<P>Consider:</P>
+
+<PRE>
+  int v;
+  int&amp; r = v;
+  int f() { return r; }
+</PRE>
+
+<P>
+<TT>r</TT> is usable in constant expressions
+(7.7.4 [<A href="
+   https://wg21.link/expr.const.init#9">expr.const.init</A>] paragraph 9, thus it is not odr-used, and
+7.3.2 [<A href="
+   https://wg21.link/conv.lval#2.2">conv.lval</A>] bullet 2.2 (counterintuitively) says the
+value of <TT>v</TT> is not accessed.</P>
+
+<P><U>Suggested resolution:</U></P>
+
+<P>Change in 7.3.2 [<A href="
+   https://wg21.link/conv.lval#2.2">conv.lval</A>] paragraph 2.2 as follows:</P>
+
+<BLOCKQUOTE>
+
+When an lvalue-to-rvalue conversion is applied to an expression E, and
+either
+<UL>
+<LI>E is not potentially evaluated, or</LI>
+<LI>the evaluation of E results in the evaluation of a member Ex of
+the set of potential results of E, <DEL>and</DEL> Ex names a variable
+x that is not odr-used by Ex (6.3 [<A href="
+   https://wg21.link/basic.def.odr">basic.def.odr</A>]), <INS>and E is
+a non-volatile glvalue that refers to an object that is usable in
+constant expressions at the point where E appears
+(7.7.4 [<A href="
+   https://wg21.link/expr.const.init">expr.const.init</A>]),</INS>
+</LI>
+</UL>
+the value contained in the referenced object is not accessed.
+</BLOCKQUOTE>
+<BR><BR>
+</BODY>
+</HTML>
