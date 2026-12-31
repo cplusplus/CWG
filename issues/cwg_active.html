@@ -185,6 +185,11 @@ USA.</P>
 <A HREF="cwg_active.html#3263">3263</A>,
 <A HREF="cwg_active.html#3264">3264</A>,
 <A HREF="cwg_active.html#3265">3265</A>,
+<A HREF="cwg_active.html#3266">3266</A>,
+<A HREF="cwg_active.html#3267">3267</A>,
+<A HREF="cwg_active.html#3268">3268</A>,
+<A HREF="cwg_active.html#3269">3269</A>,
+<A HREF="cwg_active.html#3270">3270</A>,
 </P>
 
 <P><B>Revision 121, 2026-10-10:</B></P>
@@ -5787,6 +5792,18 @@ No ordering for initializing thread-local variables
 </TD>
 </TR>
 <TR>
+<TD ALIGN="LEFT">6.10.3.3&#160;
+  <A href="
+   https://wg21.link/basic.start.dynamic">basic.start.dynamic</A>
+</TD>
+<TD ALIGN="RIGHT"><A HREF="#3267">3267</A></TD>
+<TD ALIGN="CENTER">open</TD>
+<TD ALIGN="CENTER"></TD>
+<TD ALIGN="LEFT">
+Only non-block variables should trigger deferred thread-local initialization
+</TD>
+</TR>
+<TR>
 <TD ALIGN="LEFT">6.10.3.4&#160;
   <A href="
    https://wg21.link/basic.start.term">basic.start.term</A>
@@ -5832,6 +5849,18 @@ Implicit object creation is insufficient to model effective type rule of C
 <TD ALIGN="CENTER"></TD>
 <TD ALIGN="LEFT">
 Reading "invalid pointer values"
+</TD>
+</TR>
+<TR>
+<TD ALIGN="LEFT">7.3.2&#160;
+  <A href="
+   https://wg21.link/conv.lval">conv.lval</A>
+</TD>
+<TD ALIGN="RIGHT"><A HREF="#3268">3268</A></TD>
+<TD ALIGN="CENTER">open</TD>
+<TD ALIGN="CENTER"></TD>
+<TD ALIGN="LEFT">
+Accesses through constant references
 </TD>
 </TR>
 <TR>
@@ -8823,6 +8852,18 @@ Insufficient restrictions on parameters of postfix operators
 </TD>
 </TR>
 <TR>
+<TD ALIGN="LEFT">12.4.1&#160;
+  <A href="
+   https://wg21.link/over.oper.general">over.oper.general</A>
+</TD>
+<TD ALIGN="RIGHT"><A HREF="#3269">3269</A></TD>
+<TD ALIGN="CENTER">open</TD>
+<TD ALIGN="CENTER"></TD>
+<TD ALIGN="LEFT">
+Parameter type requirements for static operator() and operator[]
+</TD>
+</TR>
+<TR>
 <TD ALIGN="LEFT">12.4.3&#160;
   <A href="
    https://wg21.link/over.binary">over.binary</A>
@@ -10467,6 +10508,18 @@ Undefined behavior with macro-expanded <TT>#include</TT> directives
 </TD>
 </TR>
 <TR>
+<TD ALIGN="LEFT">15.6&#160;
+  <A href="
+   https://wg21.link/cpp.import">cpp.import</A>
+</TD>
+<TD ALIGN="RIGHT"><A HREF="#3270">3270</A></TD>
+<TD ALIGN="CENTER">open</TD>
+<TD ALIGN="CENTER"></TD>
+<TD ALIGN="LEFT">
+Macro definitions of keywords
+</TD>
+</TR>
+<TR>
 <TD ALIGN="LEFT">15.7&#160;
   <A href="
    https://wg21.link/cpp.replace">cpp.replace</A>
@@ -10704,6 +10757,18 @@ Updating Annex C to C99 and C23
 <TD ALIGN="CENTER"></TD>
 <TD ALIGN="LEFT">
 Differences vs. C in parsing bit-fields
+</TD>
+</TR>
+<TR>
+<TD ALIGN="LEFT">C.8.7&#160;
+  <A href="
+   https://wg21.link/diff.class">diff.class</A>
+</TD>
+<TD ALIGN="RIGHT"><A HREF="#3266">3266</A></TD>
+<TD ALIGN="CENTER">open</TD>
+<TD ALIGN="CENTER"></TD>
+<TD ALIGN="LEFT">
+Unnamed bit-fields with cv-qualified type vs. C
 </TD>
 </TR>
 </TABLE>
@@ -32186,7 +32251,7 @@ An object is a potentially non-unique object if it is
 <LI>a template parameter object of array type
 (21.4.3 [<A href="
    https://wg21.link/meta.define.static">meta.define.static</A>]), or</LI>
-<LI>a <INS>non-mutable</INS> subobject thereof.</LI>
+<LI>a <INS>non-mutable</INS> subobject <DEL>thereof</DEL> <INS>of a potentially non-unique object</INS>.</LI>
 </UL>
 
 </BLOCKQUOTE>
@@ -36079,6 +36144,71 @@ duration.</P>
 <P>See also <A HREF="cwg_active.html#2148">issue 2148</A>.</P>
 
 <BR><BR><HR>
+<A NAME="3267"></A><H4>3267.
+  
+Only non-block variables should trigger deferred thread-local initialization
+</H4>
+<B>Section: </B>6.10.3.3&#160; [<A href="
+   https://wg21.link/basic.start.dynamic">basic.start.dynamic</A>]
+ &#160;&#160;&#160;
+
+ <B>Status: </B>open
+ &#160;&#160;&#160;
+
+ <B>Submitter: </B>Andrey Oleynikov
+ &#160;&#160;&#160;
+
+ <B>Date: </B>2026-12-21<BR>
+
+
+<P>(From submission
+<A HREF="https://github.com/cplusplus/CWG/issues/1053">#1053</A>.)</P>
+
+<P>Consider:</P>
+
+<PRE>
+  extern int get_value();
+  thread_local int i_g = get_value();
+
+  int read_i() { 
+    thread_local int i = get_value();
+    return i++;
+  }
+
+  int read_i_g() { 
+    return i_g++;
+  }
+</PRE>
+
+<P>Invoking <TT>read_i</TT> does not trigger the initialization
+of <TT>i_g</TT> with major implementations.  This behavior is
+desirable, but not in harmony with the normative rule in
+6.10.3.3 [<A href="
+   https://wg21.link/basic.start.dynamic#7">basic.start.dynamic</A>] paragraph 7.</P>
+
+
+<P><U>Suggested resolution:</U></P>
+
+<P>Change in 6.10.3.3 [<A href="
+   https://wg21.link/basic.start.dynamic#7">basic.start.dynamic</A>] paragraph 7 as follows:</P>
+
+<BLOCKQUOTE>
+
+It is implementation-defined whether the dynamic initialization of a
+non-block non-inline variable with thread storage duration is
+sequenced before the first statement of the initial function of a
+thread or is deferred. If it is deferred, the initialization
+associated with the entity for thread t is sequenced before the first
+non-initialization odr-use by t of any <INS>non-block</INS> non-inline
+variable with thread storage duration and dynamic initialization
+defined in the same translation unit as the variable to be
+initialized. It is implementation-defined in which threads and at
+which points in the program such deferred dynamic initialization
+occurs.
+
+</BLOCKQUOTE>
+
+<BR><BR><HR>
 <A NAME="3196"></A><H4>3196.
   
 Move restriction on standard library functions in signal handlers
@@ -36325,6 +36455,66 @@ implementation-defined.</LI>
 
 </BLOCKQUOTE>
 
+<BR><BR><HR>
+<A NAME="3268"></A><H4>3268.
+  
+Accesses through constant references
+</H4>
+<B>Section: </B>7.3.2&#160; [<A href="
+   https://wg21.link/conv.lval">conv.lval</A>]
+ &#160;&#160;&#160;
+
+ <B>Status: </B>open
+ &#160;&#160;&#160;
+
+ <B>Submitter: </B>Abhinav Agarwal
+ &#160;&#160;&#160;
+
+ <B>Date: </B>2026-12-21<BR>
+
+
+<P>(From submission
+<A HREF="https://github.com/cplusplus/CWG/issues/1055">#1055</A>.)</P>
+
+<P>Consider:</P>
+
+<PRE>
+  int v;
+  int&amp; r = v;
+  int f() { return r; }
+</PRE>
+
+<P>
+<TT>r</TT> is usable in constant expressions
+(7.7.4 [<A href="
+   https://wg21.link/expr.const.init#9">expr.const.init</A>] paragraph 9, thus it is not odr-used, and
+7.3.2 [<A href="
+   https://wg21.link/conv.lval#2.2">conv.lval</A>] bullet 2.2 (counterintuitively) says the
+value of <TT>v</TT> is not accessed.</P>
+
+<P><U>Suggested resolution:</U></P>
+
+<P>Change in 7.3.2 [<A href="
+   https://wg21.link/conv.lval#2.2">conv.lval</A>] paragraph 2.2 as follows:</P>
+
+<BLOCKQUOTE>
+
+When an lvalue-to-rvalue conversion is applied to an expression E, and
+either
+<UL>
+<LI>E is not potentially evaluated, or</LI>
+<LI>the evaluation of E results in the evaluation of a member Ex of
+the set of potential results of E, <DEL>and</DEL> Ex names a variable
+x that is not odr-used by Ex (6.3 [<A href="
+   https://wg21.link/basic.def.odr">basic.def.odr</A>]), <INS>and E is
+a non-volatile glvalue that refers to an object that is usable in
+constant expressions at the point where E appears
+(7.7.4 [<A href="
+   https://wg21.link/expr.const.init">expr.const.init</A>]),</INS>
+</LI>
+</UL>
+the value contained in the referenced object is not accessed.
+</BLOCKQUOTE>
 <BR><BR><HR>
 <A NAME="2438"></A><H4>2438.
   
@@ -39753,7 +39943,7 @@ constexpr-unknown representation for arrays
  <B>Status: </B>open
  &#160;&#160;&#160;
 
- <B>Submitter: </B>Abhinav Agarval
+ <B>Submitter: </B>Abhinav Agarwal
  &#160;&#160;&#160;
 
  <B>Date: </B>2026-12-19<BR>
@@ -49275,6 +49465,64 @@ inconsistent outcomes where overload resolution is not applied:</P>
 </PRE>
 
 <BR><BR><HR>
+<A NAME="3269"></A><H4>3269.
+  
+Parameter type requirements for static operator() and operator[]
+</H4>
+<B>Section: </B>12.4.1&#160; [<A href="
+   https://wg21.link/over.oper.general">over.oper.general</A>]
+ &#160;&#160;&#160;
+
+ <B>Status: </B>open
+ &#160;&#160;&#160;
+
+ <B>Submitter: </B>Jielun Wu
+ &#160;&#160;&#160;
+
+ <B>Date: </B>2026-12-23<BR>
+
+
+<P>(From submission
+<A HREF="https://github.com/cplusplus/CWG/issues/1057">#1057</A>.)</P>
+
+<P>Consider:</P>
+
+<PRE>
+  struct S {
+    static int operator()();
+    static int operator[](int);
+  };
+</PRE>
+
+<P>This is ill-formed per 12.4.1 [<A href="
+   https://wg21.link/over.oper.general#7">over.oper.general</A>] paragraph 7:</P>
+
+<BLOCKQUOTE>
+
+An operator function shall have at least one function parameter or
+implicit object parameter whose type is a class, a reference to a
+class, an enumeration, or a reference to an enumeration. ...
+
+</BLOCKQUOTE>
+
+<P>This wording arose from <A HREF="cwg_defects.html#2931">issue 2931</A>.</P>
+
+<P><U>Suggested resolution (option 1):</U></P>
+
+<P>Change in 12.4.1 [<A href="
+   https://wg21.link/over.oper.general#7">over.oper.general</A>] paragraph 7:</P>
+
+<BLOCKQUOTE>
+
+An operator function
+<INS>other than a static function call operator function or
+a static subscripting operator function</INS>
+shall have at least one function parameter or
+implicit object parameter whose type is a class, a reference to a
+class, an enumeration, or a reference to an enumeration. ...
+
+</BLOCKQUOTE>
+<BR><BR><HR>
 <A NAME="1549"></A><H4>1549.
   
 Overloaded comma operator with <TT>void</TT> operand
@@ -54931,6 +55179,62 @@ by decision of the CWG and SG12 chairs.
 </P>
 
 <BR><BR><HR>
+<A NAME="3270"></A><H4>3270.
+  
+Macro definitions of keywords
+</H4>
+<B>Section: </B>15.6&#160; [<A href="
+   https://wg21.link/cpp.import">cpp.import</A>]
+ &#160;&#160;&#160;
+
+ <B>Status: </B>open
+ &#160;&#160;&#160;
+
+ <B>Submitter: </B>Jay Ghiron
+ &#160;&#160;&#160;
+
+ <B>Date: </B>2026-12-26<BR>
+
+
+<P>(From submission
+<A HREF="https://github.com/cplusplus/CWG/issues/1058">#1058</A>.)</P>
+
+<P>Subclause 15.6 [<A href="
+   https://wg21.link/cpp.import#4.1.2">cpp.import</A>] bullet 4.1.2 implies that
+macro definitions for keywords are possible.  Since P2843R3
+(Preprocessing is never undefined), adopted in June, 2025, such
+definitions are ill-formed; see 15.7.1 [<A href="
+   https://wg21.link/cpp.replace.general#9">cpp.replace.general</A>] paragraph 9-</P>
+
+<P><U>Suggested resolution:</U></P>
+
+<P>Change in 15.6 [<A href="
+   https://wg21.link/cpp.import#4.1.2">cpp.import</A>] bullet 4.1.2 as follows:</P>
+
+<BLOCKQUOTE>
+
+<UL>
+<LI>The point of definition of a macro definition within a translation
+unit T is
+<UL>
+<LI>if the #define directive of the macro definition occurs within T ,
+the point at which that directive occurs, or otherwise,</LI>
+<LI>
+<DEL>if the macro name is not lexically identical to a keyword
+(5.12 [<A href="
+   https://wg21.link/lex.key">lex.key</A>]) or to the identifiers module or
+import,</DEL> the first point of macro import in T of a header unit
+containing a point of definition for the macro definition, if
+any.</LI>
+</UL>
+In the latter case, the macro is said to be imported from the header
+unit.
+</LI>
+<LI>...</LI>
+</UL>
+</BLOCKQUOTE>
+
+<BR><BR><HR>
 <A NAME="1718"></A><H4>1718.
   
 Macro invocation spanning end-of-file
@@ -55942,6 +56246,69 @@ part of the type of the class member. ...
 </BLOCKQUOTE>
 </LI>
 </OL>
+
+<BR><BR><HR>
+<A NAME="3266"></A><H4>3266.
+  
+Unnamed bit-fields with cv-qualified type vs. C
+</H4>
+<B>Section: </B>C.8.7&#160; [<A href="
+   https://wg21.link/diff.class">diff.class</A>]
+ &#160;&#160;&#160;
+
+ <B>Status: </B>open
+ &#160;&#160;&#160;
+
+ <B>Submitter: </B>Jay Ghiron
+ &#160;&#160;&#160;
+
+ <B>Date: </B>2026-12-20<BR>
+
+
+<P>(From submission
+<A HREF="https://github.com/cplusplus/CWG/issues/1052">#1052</A>.)</P>
+
+<P>Consider:</P>
+
+<PRE>
+  struct S {
+    int x;
+    const int : 2;    //<SPAN CLASS="cmnt"> clang and EDG reject; gcc and MSVC accept</SPAN>
+  };
+</PRE>
+
+<P>According to 11.4.10 [<A href="
+   https://wg21.link/class.bit#2">class.bit</A>] paragraph 2, this is
+ill-formed in C++:</P>
+
+<BLOCKQUOTE>
+
+... An unnamed bit-field shall not be declared with a cv-qualified type. ...
+
+</BLOCKQUOTE>
+
+<P><U>Suggested resolution:</U></P>
+
+<P>Add a new paragraph after C.8.7 [<A href="
+   https://wg21.link/diff.class#3">diff.class</A>] paragraph 3:</P>
+
+<BLOCKQUOTE class="ins">
+<B>Affected subclause:</B> 11.4.10 [<A href="
+   https://wg21.link/class.bit">class.bit</A>]<BR>
+<B>Change:</B> Unnamed bit-fields cannot
+have cv-qualified types.  [Example:
+<PRE>
+  struct S {
+    int x;
+    const int : 2;    //<SPAN CLASS="cmnt"> valid C, invalid C++</SPAN>
+  };
+</PRE>
+- end example]<BR>
+<B>Rationale:</B> Stricter type checking in C++.<BR>
+<B>Effect on original feature:</B> Deletion of semantically well-defined feature.<BR>
+<B>Difficulty of converting:</B> Syntactic transformation.<BR>
+<B>How widely used:</B> Seldom.<BR>
+</BLOCKQUOTE>
 
 <BR><BR><BR><BR>
 </BODY>
